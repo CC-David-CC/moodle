@@ -16,3 +16,4 @@ if (!$repo) {
 set_config('forcelogin', 1);
 set_config('enablemycourses', 1);
 set_config('guestloginbutton', 0);
+set_config('registerauth', '');

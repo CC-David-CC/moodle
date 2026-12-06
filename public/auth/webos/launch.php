@@ -1,7 +1,10 @@
 <?php
 // SPDX-License-Identifier: GPL-3.0-or-later
 require_once(__DIR__ . '/../../config.php');
-if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_ORIGIN'] ?? '') !== $CFG->webosdesktoporigin
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+// With Referrer-Policy: no-referrer, browsers serialize a form navigation's origin as null.
+$privatelaunch = $origin === 'null' && ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'same-origin';
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($origin !== $CFG->webosdesktoporigin && !$privatelaunch)
         || !is_enabled_auth('webos')) {
     throw new moodle_exception('unavailable', 'auth_webos');
 }
