@@ -36,4 +36,23 @@ final class membership {
         }
         return null;
     }
+
+    /** Make an immediate self-enrollment visible to Moodle's rounded-time activity queries. */
+    public static function activate_self_enrollment(\core_enrol\hook\after_user_enrolled $hook): void {
+        global $USER;
+        $instance = $hook->get_enrolinstance();
+        $enrollment = $hook->userenrolmentinstance;
+        $now = time();
+        $querytime = (int) round($now, -2);
+        if (($USER->auth ?? '') !== 'webos' || $USER->id != $hook->get_userid()
+                || $instance->enrol !== 'self' || $enrollment->status != ENROL_USER_ACTIVE
+                || abs($enrollment->timestart - $enrollment->timecreated) > 5
+                || $enrollment->timecreated < $now - 5 || $enrollment->timestart > $now
+                || $enrollment->timestart < $querytime) {
+            return;
+        }
+
+        // Keep timecreated and the configured expiration. Moodle also uses a strict start bound.
+        enrol_get_plugin('self')->update_user_enrol($instance, $USER->id, null, $querytime - 1);
+    }
 }
