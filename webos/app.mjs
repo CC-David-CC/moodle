@@ -2,6 +2,7 @@ export function mount(host) {
   const element = document.createElement('div');
   element.className = 'window-content';
   element.style.cssText = 'display:flex;padding:0;overflow:hidden';
+  element.textContent = 'Opening Moodle…';
   const session = host.session();
   const owner = host.storage.signedInSubject();
   if (!owner || owner !== host.w.ownerSub) throw Error('Sign in to WebOS to open Moodle.');
@@ -11,7 +12,9 @@ export function mount(host) {
     if (!valid()) return;
     const {origin,ticket} = await ctx.files.request('launch',{resource:'moodle',username:session.public.name});
     if (!valid()) return;
-    if (new URL(origin).origin !== origin || !origin.startsWith('https://') || !/^[\w-]{43}$/.test(ticket))
+    const url = new URL(origin);
+    const loopback = url.protocol === 'http:' && ['localhost','127.0.0.1'].includes(url.hostname);
+    if (url.origin !== origin || !(url.protocol === 'https:' || loopback) || !/^[\w-]{43}$/.test(ticket))
       throw Error('Moodle launch unavailable.');
     const frame = document.createElement('iframe');
     frame.name = 'moodle-'+crypto.randomUUID();
@@ -25,7 +28,7 @@ export function mount(host) {
     const field = document.createElement('input');
     field.type = 'hidden'; field.name = 'ticket'; field.value = ticket;
     form.append(field);
-    element.append(frame,form);
+    element.replaceChildren(frame,form);
     form.submit();
     form.remove();
   })();
