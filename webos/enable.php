@@ -13,6 +13,13 @@ if (!$repo) {
 } else if (!$repo->get_visible()) {
     $repo->update_visibility(true);
 }
+// WebOS My files is the personal file picker on a fresh integrated installation.
+$privatefiles = repository::get_type_by_typename('user');
+if ($privatefiles && $privatefiles->get_visible()
+        && !$DB->record_exists_select('files', "component = ? AND filearea = ? AND filename <> ?",
+            ['user', 'private', '.'])) {
+    $privatefiles->update_visibility(false);
+}
 set_config('forcelogin', 1);
 set_config('enablemycourses', 1);
 set_config('guestloginbutton', 0);
