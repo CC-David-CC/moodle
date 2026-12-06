@@ -10,11 +10,9 @@ export function mount(host) {
     const ctx = await host.storage.accountFileContext();
     const valid = () => !host.signal.aborted && ctx.valid() && session === host.session();
     if (!valid()) return;
-    const {origin,ticket} = await ctx.files.request('launch',{resource:'moodle',username:session.public.name});
+    const {ticket} = await ctx.files.request('launch',{resource:'moodle',username:session.public.name});
     if (!valid()) return;
-    const url = new URL(origin);
-    const loopback = url.protocol === 'http:' && ['localhost','127.0.0.1'].includes(url.hostname);
-    if (url.origin !== origin || !(url.protocol === 'https:' || loopback) || !/^[\w-]{43}$/.test(ticket))
+    if (!/^[\w-]{43}$/.test(ticket))
       throw Error('Moodle launch unavailable.');
     const frame = document.createElement('iframe');
     frame.name = 'moodle-'+crypto.randomUUID();
@@ -23,7 +21,7 @@ export function mount(host) {
     frame.style.cssText = 'width:100%;height:100%;flex:1;border:0';
     const form = document.createElement('form');
     form.method = 'post';
-    form.action = origin+'/auth/webos/launch.php';
+    form.action = '/moodle/auth/webos/launch.php';
     form.target = frame.name;
     const field = document.createElement('input');
     field.type = 'hidden'; field.name = 'ticket'; field.value = ticket;
