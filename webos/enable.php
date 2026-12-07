@@ -24,3 +24,7 @@ set_config('forcelogin', 1);
 set_config('enablemycourses', 1);
 set_config('guestloginbutton', 0);
 set_config('registerauth', '');
+
+if (empty($CFG->alternateloginurl)) {
+    set_config('alternateloginurl', $CFG->wwwroot . '/auth/webos/signin.html');
+}

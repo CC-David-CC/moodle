@@ -19,4 +19,15 @@ if (isloggedin() && $USER->id != $user->id) {
 }
 complete_user_login($user);
 $SESSION->webosbridge = $grant['session'];
+// Direct sign-in can resume a Moodle page saved by require_login().
+if (optional_param('directlogin', false, PARAM_BOOL) && !empty($SESSION->wantsurl)) {
+    $returnurl = $SESSION->wantsurl;
+    unset($SESSION->wantsurl);
+    if (str_starts_with($returnurl, $CFG->wwwroot . '/') &&
+            !str_starts_with($returnurl, $CFG->wwwroot . '/login/') &&
+            !str_starts_with($returnurl, $CFG->wwwroot . '/auth/webos/signin.html') &&
+            !str_starts_with($returnurl, $CFG->wwwroot . '/auth/webos/launch.php')) {
+        redirect(new moodle_url($returnurl));
+    }
+}
 redirect(new moodle_url('/my/courses.php'));
